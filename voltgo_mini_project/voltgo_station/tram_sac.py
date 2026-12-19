@@ -31,22 +31,71 @@ class TramSac:
         báo ValueError("Xe đã có trong hàng chờ"). Pin < NGUONG_UU_TIEN vào hàng ưu tiên.
         Trả về ("uu_tien" hoặc "thuong", biển số đã chuẩn hoá)."""
         # HOAN_THIEN
-        pass
+        bien_so = chuan_hoa_bien_so(bien_so_text)
+
+        # Kiểm tra phần trăm pin là số nguyên trong đoạn 0..100
+        if isinstance(pin_text, bool) or not isinstance(pin_text, (int, str)):
+            raise ValueError("Pin phải là số nguyên từ 0 đến 100")
+        if isinstance(pin_text, str):
+            chuoi_pin = pin_text.strip()
+            if "_" in chuoi_pin:
+                raise ValueError("Pin phải là số nguyên từ 0 đến 100")
+            try:
+                pin = int(chuoi_pin)
+            except ValueError:
+                raise ValueError("Pin phải là số nguyên từ 0 đến 100")
+        else:
+            pin = pin_text
+        if pin < 0 or pin > 100:
+            raise ValueError("Pin phải là số nguyên từ 0 đến 100")
+
+        # Kiểm tra trùng ở cả hai hàng chờ bằng duyệt tuyến tính O(n)
+        for hang in (self.hang_uu_tien, self.hang_thuong):
+            current = hang.head
+            while current is not None:
+                if current.value == bien_so:
+                    raise ValueError("Xe đã có trong hàng chờ")
+                current = current.next
+
+        # Phân loại vào hàng ưu tiên hoặc hàng thường
+        if pin < NGUONG_UU_TIEN:
+            self.hang_uu_tien.enqueue(bien_so)
+            return ("uu_tien", bien_so)
+        self.hang_thuong.enqueue(bien_so)
+        return ("thuong", bien_so)
 
     def goi_xe(self):
         """Gọi xe tiếp theo vào trụ sạc, trả về biển số; hai hàng đều rỗng trả None.
         Hàng ưu tiên trước, trừ khi đã gọi TOI_DA_UU_TIEN_LIEN_TIEP xe ưu tiên liên tiếp và hàng thường có xe.
         Gọi một xe thường thì đếm liên tiếp về 0. Xe được gọi thêm vào gan_day."""
         # HOAN_THIEN
-        pass
+        if self.hang_uu_tien.is_empty() and self.hang_thuong.is_empty():
+            return None
+
+        if self.hang_uu_tien.is_empty():
+            bien_so = self.hang_thuong.dequeue()
+            self._lien_tiep = 0
+        elif self._lien_tiep >= TOI_DA_UU_TIEN_LIEN_TIEP and not self.hang_thuong.is_empty():
+            # Đã gọi đủ số xe ưu tiên liên tiếp và hàng thường có xe -> gọi 1 xe thường
+            bien_so = self.hang_thuong.dequeue()
+            self._lien_tiep = 0
+        else:
+            bien_so = self.hang_uu_tien.dequeue()
+            self._lien_tiep += 1
+
+        self.gan_day.append(bien_so)
+        return bien_so
 
     def roi_hang(self, bien_so_text):
         """Xe rời hàng chờ (tìm ở hàng ưu tiên trước, rồi hàng thường). Trả True/False.
         Biển số sai định dạng báo ValueError("Biển số không hợp lệ")."""
         # HOAN_THIEN
-        pass
+        bien_so = chuan_hoa_bien_so(bien_so_text)
+        if self.hang_uu_tien.roi_hang(bien_so):
+            return True
+        return self.hang_thuong.roi_hang(bien_so)
 
     def so_xe_cho(self):
         """Trả về (số xe hàng ưu tiên, số xe hàng thường)."""
         # HOAN_THIEN
-        pass
+        return (self.hang_uu_tien.size(), self.hang_thuong.size())

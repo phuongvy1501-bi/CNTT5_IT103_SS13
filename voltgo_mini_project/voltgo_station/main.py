@@ -28,7 +28,125 @@ def main():
     làm chức năng tương ứng, in một dòng trống. Thông báo đúng từng chữ như mục 3.2 của tài liệu SRS.
     Không dừng vì lỗi ở bất kỳ thao tác nào."""
     # HOAN_THIEN
-    pass
+    tram = TramSac()
+    lich = LichSac()
+    print(MENU)
+
+    while True:
+        try:
+            lua_chon = input("Chọn chức năng (0-10): ").strip()
+        except EOFError:
+            break
+
+        if lua_chon == "1":
+            # 1. Xe đến trạm
+            bs_text = input("Biển số: ")
+            pin_text = input("Phần trăm pin: ")
+            try:
+                loai, bs = tram.xe_den(bs_text, pin_text)
+                ten_hang = "hàng ưu tiên" if loai == "uu_tien" else "hàng thường"
+                print(f"Đã xếp {bs} vào {ten_hang}.")
+            except ValueError as e:
+                print(f"Lỗi: {e}")
+
+        elif lua_chon == "2":
+            # 2. Gọi xe vào trụ sạc
+            bs = tram.goi_xe()
+            if bs is not None:
+                print(f"Mời xe {bs} vào trụ sạc.")
+            else:
+                print("Không có xe đang chờ.")
+
+        elif lua_chon == "3":
+            # 3. Xe rời hàng chờ
+            bs_text = input("Biển số: ")
+            try:
+                bs = chuan_hoa_bien_so(bs_text)
+                if tram.roi_hang(bs):
+                    print(f"Xe {bs} đã rời hàng chờ.")
+                else:
+                    print("Lỗi: Không tìm thấy xe trong hàng chờ")
+            except ValueError as e:
+                print(f"Lỗi: {e}")
+
+        elif lua_chon == "4":
+            # 4. Xem hàng chờ
+            so_ut, so_th = tram.so_xe_cho()
+            print(f"Ưu tiên ({so_ut}): {noi(tram.hang_uu_tien.to_list())}")
+            print(f"Thường ({so_th}): {noi(tram.hang_thuong.to_list())}")
+            print(f"Vừa gọi: {noi(list(tram.gan_day))}")
+
+        elif lua_chon == "5":
+            # 5. Đặt lịch sạc
+            bs_text = input("Biển số: ")
+            try:
+                bs = chuan_hoa_bien_so(bs_text)
+                lich.dat_lich(bs)
+                print(f"Đã đặt lịch cho {bs}.")
+                print(f"Lịch sạc: {noi(lich.ds_lich)}")
+            except ValueError as e:
+                print(f"Lỗi: {e}")
+
+        elif lua_chon == "6":
+            # 6. Huỷ lịch sạc
+            bs_text = input("Biển số: ")
+            try:
+                bs = chuan_hoa_bien_so(bs_text)
+                if lich.huy_lich(bs):
+                    print(f"Đã huỷ lịch của {bs}.")
+                else:
+                    print("Lỗi: Không có lịch của xe này")
+                print(f"Lịch sạc: {noi(lich.ds_lich)}")
+            except ValueError as e:
+                print(f"Lỗi: {e}")
+
+        elif lua_chon == "7":
+            # 7. Hoàn tác lịch
+            bs = lich.hoan_tac()
+            if bs is not None:
+                print(f"Đã hoàn tác thao tác của {bs}.")
+            else:
+                print("Không có thao tác để hoàn tác.")
+            print(f"Lịch sạc: {noi(lich.ds_lich)}")
+
+        elif lua_chon == "8":
+            # 8. Làm lại lịch
+            bs = lich.lam_lai()
+            if bs is not None:
+                print(f"Đã làm lại thao tác của {bs}.")
+            else:
+                print("Không có thao tác để làm lại.")
+            print(f"Lịch sạc: {noi(lich.ds_lich)}")
+
+        elif lua_chon == "9":
+            # 9. Tính tiền sạc
+            kwh_text = input("Số kWh: ").strip()
+            try:
+                if "_" in kwh_text:
+                    raise ValueError
+                kwh = int(kwh_text)
+                if kwh < 1 or kwh > 200:
+                    raise ValueError
+                so_tien = tien_sac(kwh)
+                print(f"Tiền sạc {kwh} kWh: {dinh_dang_tien(so_tien)}")
+            except ValueError:
+                print("Lỗi: Số kWh phải là số nguyên từ 1 đến 200")
+
+        elif lua_chon == "10":
+            # 10. Đo hiệu năng hàng đợi
+            ket_qua = do_goi_het([20000, 40000, 80000])
+            print("n | list.pop(0) (ms) | LinkedQueue (ms) | deque (ms)")
+            for n, ms_list, ms_linked, ms_deque in ket_qua:
+                print(f"{n} | {ms_list:.1f} | {ms_linked:.1f} | {ms_deque:.1f}")
+
+        elif lua_chon == "0":
+            print("Tạm biệt!")
+            break
+
+        else:
+            print("Lựa chọn không hợp lệ, vui lòng nhập số từ 0 đến 10.")
+
+        print()
 
 
 if __name__ == "__main__":
